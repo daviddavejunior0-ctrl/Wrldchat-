@@ -1,0 +1,12 @@
+{
+  "appId": "com.wrldchat.app",
+  "appName": "WRLDCHAT",
+  "webDir": "www",
+  "server": {
+    "url": "https://project-332ry.vercel.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
