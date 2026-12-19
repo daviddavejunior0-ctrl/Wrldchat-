@@ -1,0 +1,16 @@
+const crypto=require('crypto');
+module.exports=async(req,res)=>{
+ if(req.method!=='POST')return res.status(405).json({error:'method'});
+ const {url,mediaType}=req.body||{};
+ if(!url)return res.status(400).json({error:'url manquante'});
+ const m=String(url).match(/\/upload\/(?:v\d+\/)?(.+)\.[a-zA-Z0-9]+(?:\?.*)?$/);
+ if(!m)return res.status(400).json({error:'url invalide'});
+ const publicId=decodeURIComponent(m[1]);
+ const type=mediaType==='image'?'image':'video';
+ const ts=Math.floor(Date.now()/1000);
+ const sig=crypto.createHash('sha1').update('public_id='+publicId+'&timestamp='+ts+process.env.CLOUDINARY_API_SECRET).digest('hex');
+ const body=new URLSearchParams({public_id:publicId,timestamp:String(ts),api_key:process.env.CLOUDINARY_API_KEY,signature:sig});
+ const r=await fetch('https://api.cloudinary.com/v1_1/tdsinf8y/'+type+'/destroy',{method:'POST',body});
+ const j=await r.json().catch(()=>({}));
+ return res.status(200).json({result:j.result||'inconnu'});
+};
